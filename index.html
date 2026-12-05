@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>まるい葉っぱと小さな生き物（1. 鳥・ひよこ・卵）</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(180deg, #E8F6FF 0%, #F7FCFF 58%, #DFF2C8 58%, #C8E6A4 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    touch-action: manipulation;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+    transition: background 0.7s ease;
+  }
+
+  #header-bar {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.88);
+    padding: 7px 20px;
+    border-radius: 999px;
+    box-shadow: 0 3px 10px rgba(80, 125, 75, 0.16);
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  #page-badge {
+    font-size: 14px;
+    font-weight: bold;
+    color: #3B7A3E;
+    background: #DCF2DC;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  #page-title {
+    font-size: 18px;
+    font-weight: bold;
+    color: #2D4A2E;
+    letter-spacing: 0.04em;
+  }
+
+  #touch-area {
+    width: 100vw;
+    height: calc(100vh - 104px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+  }
+
+  svg {
+    width: min(95vw, 84vh);
+    height: min(95vw, 84vh);
+    max-width: 840px;
+    max-height: 840px;
+    overflow: visible;
+  }
+
+  @keyframes grass-sway {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .sway-l { animation: grass-sway 3.2s ease-in-out infinite; }
+  .sway-c { animation: grass-sway 3.6s ease-in-out infinite; }
+  .sway-r { animation: grass-sway 3.0s ease-in-out infinite; }
+
+  .leaf-body {
+    transition: fill 0.45s ease, stroke 0.45s ease;
+  }
+
+  .leaf-puff {
+    transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .step-yellowgreen .leaf-puff {
+    transform: scale(1.08, 0.96);
+  }
+
+  .step-yellow .leaf-puff {
+    transform: scale(1.14, 1.03);
+  }
+
+  .creature {
+    opacity: 0;
+    transform: translateY(24px) scale(0.45);
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  /* 左：上へしっかり飛び出してゆらゆら */
+  @keyframes pop-left {
+    0% { opacity: 0; transform: translateY(24px) scale(0.45); }
+    70% { opacity: 1; transform: translate(-6px, -40px) scale(1.24); }
+    100% { opacity: 1; transform: translate(-4px, -32px) scale(1.18); }
+  }
+
+  @keyframes idle-left {
+    0%, 100% { transform: translate(-4px, -32px) scale(1.18) rotate(0deg); }
+    50% { transform: translate(-8px, -40px) scale(1.22) rotate(-6deg); }
+  }
+
+  .step-yellow .anim-left {
+    opacity: 1;
+    animation: pop-left 0.58s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+               idle-left 2.0s ease-in-out 0.58s infinite;
+  }
+
+  /* 中央：葉っぱの後ろから大きく横＆上へせり出してはっきり見える動き */
+  @keyframes pop-center {
+    0% { opacity: 0; transform: translate(12px, 24px) scale(0.45); }
+    70% { opacity: 1; transform: translate(-46px, -30px) scale(1.3); }
+    100% { opacity: 1; transform: translate(-38px, -24px) scale(1.24); }
+  }
+
+  @keyframes idle-center {
+    0%, 100% { transform: translate(-38px, -24px) scale(1.24) rotate(0deg); }
+    50% { transform: translate(-46px, -30px) scale(1.28) rotate(-5deg); }
+  }
+
+  .step-yellow .anim-center {
+    opacity: 1;
+    animation: pop-center 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+               idle-center 2.2s ease-in-out 0.65s infinite;
+  }
+
+  /* 右：ぴょこんと高く飛び出して弾む */
+  @keyframes pop-right {
+    0% { opacity: 0; transform: translateY(24px) scale(0.4); }
+    65% { opacity: 1; transform: translate(18px, -44px) scale(1.24); }
+    100% { opacity: 1; transform: translate(14px, -34px) scale(1.18); }
+  }
+
+  @keyframes idle-right {
+    0%, 100% { transform: translate(14px, -34px) scale(1.18); }
+    50% { transform: translate(14px, -44px) scale(1.22); }
+  }
+
+  .step-yellow .anim-right {
+    opacity: 1;
+    animation: pop-right 0.58s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+               idle-right 1.9s ease-in-out 0.58s infinite;
+  }
+
+  .nav-btn {
+    position: absolute;
+    bottom: 16px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2px solid #A3D29C;
+    color: #2D5A2F;
+    font-size: 15px;
+    font-weight: bold;
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(80, 125, 75, 0.16);
+    z-index: 20;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  .nav-btn:active {
+    transform: scale(0.94);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  #prev-btn { left: 18px; }
+  #next-btn { right: 18px; }
+
+  #dots {
+    position: absolute;
+    bottom: 26px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #B6DCAD;
+    transition: transform 0.25s ease, background-color 0.25s ease;
+  }
+
+  .dot.active {
+    background: #40916C;
+    transform: scale(1.35);
+  }
+</style>
+</head>
+<body>
+
+  <div id="header-bar">
+    <span id="page-badge">1 / 8</span>
+    <span id="page-title">鳥・ひよこ・卵</span>
+  </div>
+
+  <div id="touch-area" role="button" aria-label="まるい葉っぱをさわる">
+    <svg viewBox="0 0 600 500" id="meadow-scene">
+      <g id="scene-content"></g>
+    </svg>
+  </div>
+
+  <button id="prev-btn" class="nav-btn" aria-label="まえのページ">◀ まえ</button>
+  <div id="dots"></div>
+  <button id="next-btn" class="nav-btn" aria-label="つぎのページ">つぎ ▶</button>
+
+<script>
+  const touchArea = document.getElementById('touch-area');
+  const sceneContent = document.getElementById('scene-content');
+  const pageBadge = document.getElementById('page-badge');
+  const pageTitle = document.getElementById('page-title');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const dotsContainer = document.getElementById('dots');
+
+  function leafBodyMarkup(cx, cy, r, stemH) {
+    return `
+      <g class="leaf-puff">
+        <path d="M${cx} ${cy + r + stemH} Q${cx} ${cy + r + stemH * 0.4} ${cx} ${cy + r - 4}" stroke="#5C8D3E" stroke-width="5" stroke-linecap="round" fill="none" />
+        <circle cx="${cx}" cy="${cy}" r="${r}" class="leaf-body" fill="#52B788" stroke="#388E66" stroke-width="3.5" />
+        <path d="M${cx} ${cy - r + 10} L${cx} ${cy + r - 8} M${cx} ${cy - 6} L${cx - 18} ${cy - 18} M${cx} ${cy + 6} L${cx + 18} ${cy - 7}" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" opacity="0.45" />
+      </g>
+    `;
+  }
+
+  function eggMarkup(cx, cy, styleType = 'cream', animClass = 'anim-right') {
+    const fillCol = styleType === 'pink' ? '#FFC8DD' : (styleType === 'mint' ? '#D8F3DC' : '#FFF3B0');
+    const strokeCol = styleType === 'pink' ? '#F497B6' : (styleType === 'mint' ? '#74C69D' : '#E9C46A');
+    const pattern = styleType === 'spot'
+      ? `<circle cx="${cx - 8}" cy="${cy - 4}" r="4.5" fill="#FF9EBB" />
+         <circle cx="${cx + 9}" cy="${cy + 3}" r="4" fill="#70D6FF" />
+         <circle cx="${cx}" cy="${cy + 12}" r="3.5" fill="#FFD166" />`
+      : `<path d="M${cx - 14} ${cy - 2} Q${cx} ${cy - 9} ${cx + 14} ${cy - 2}" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.85" />`;
+    return `
+      <g class="creature ${animClass}">
+        <ellipse cx="${cx}" cy="${cy}" rx="22" ry="28" fill="${fillCol}" stroke="${strokeCol}" stroke-width="3.2" />
+        ${pattern}
+      </g>
+    `;
+  }
+
+  function chickMarkup(cx, cy, scale = 1, animClass = 'anim-center', isDuck = false) {
+    const bodyFill = isDuck ? '#FFF8D6' : '#FFE66D';
+    const strokeCol = isDuck ? '#90BE6D' : '#F4A261';
+    const beak = isDuck
+      ? `<ellipse cx="${cx + 18 * scale}" cy="${cy - 8 * scale}" rx="9 * scale" ry="5 * scale" fill="#FF9F1C" />`
+      : `<polygon points="${cx + 13 * scale},${cy - 10 * scale} ${cx + 23 * scale},${cy - 7 * scale} ${cx + 13 * scale},${cy - 4 * scale}" fill="#FF9F1C" />`;
+    return `
+      <g class="creature ${animClass}">
+        <ellipse cx="${cx}" cy="${cy + 8 * scale}" rx="${22 * scale}" ry="${18 * scale}" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="3" />
+        <circle cx="${cx + 5 * scale}" cy="${cy - 9 * scale}" r="${14 * scale}" fill="${bodyFill}" stroke="${strokeCol}" stroke-width="3" />
+        ${beak}
+        <circle cx="${cx + 9 * scale}" cy="${cy - 11 * scale}" r="${2.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 4 * scale}" cy="${cy - 6 * scale}" r="${3.5 * scale}" fill="#FF9EBB" opacity="0.75" />
+      </g>
+    `;
+  }
+
+  function birdMarkup(cx, cy, scale = 1.05, animClass = 'anim-left', bodyCol = '#FFD166') {
+    return `
+      <g class="creature ${animClass}">
+        <ellipse cx="${cx}" cy="${cy + 8 * scale}" rx="${23 * scale}" ry="${19 * scale}" fill="${bodyCol}" stroke="#E09F3E" stroke-width="3" />
+        <circle cx="${cx + 14 * scale}" cy="${cy - 5 * scale}" r="${13.5 * scale}" fill="${bodyCol}" stroke="#E09F3E" stroke-width="3" />
+        <polygon points="${cx + 27 * scale},${cy - 6 * scale} ${cx + 39 * scale},${cy - 2 * scale} ${cx + 27 * scale},${cy + 2 * scale}" fill="#FF7B54" />
+        <circle cx="${cx + 17 * scale}" cy="${cy - 7 * scale}" r="${3 * scale}" fill="#3B2F2F" />
+        <ellipse cx="${cx - 6 * scale}" cy="${cy + 8 * scale}" rx="${11 * scale}" ry="${6.5 * scale}" transform="rotate(-12 ${cx - 6 * scale} ${cy + 8 * scale})" fill="#FFF3B0" />
+      </g>
+    `;
+  }
+
+  function chickenParentMarkup(cx, cy, scale = 1.1, animClass = 'anim-left', isDad = false) {
+    const bodyCol = isDad ? '#F4A261' : '#FFFDF7';
+    const strokeCol = isDad ? '#C87434' : '#D8C3A5';
+    return `
+      <g class="creature ${animClass}">
+        <circle cx="${cx + 4 * scale}" cy="${cy - 24 * scale}" r="${8 * scale}" fill="#FF595E" />
+        <circle cx="${cx + 13 * scale}" cy="${cy - 21 * scale}" r="${7 * scale}" fill="#FF595E" />
+        <ellipse cx="${cx}" cy="${cy + 8 * scale}" rx="${26 * scale}" ry="${22 * scale}" fill="${bodyCol}" stroke="${strokeCol}" stroke-width="3" />
+        <circle cx="${cx + 10 * scale}" cy="${cy - 10 * scale}" r="${15 * scale}" fill="${bodyCol}" stroke="${strokeCol}" stroke-width="3" />
+        <polygon points="${cx + 24 * scale},${cy - 11 * scale} ${cx + 35 * scale},${cy - 7 * scale} ${cx + 24 * scale},${cy - 3 * scale}" fill="#FFB703" />
+        <circle cx="${cx + 14 * scale}" cy="${cy - 12 * scale}" r="${3 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 9 * scale}" cy="${cy - 6 * scale}" r="${3.5 * scale}" fill="#FF9EBB" opacity="0.7" />
+      </g>
+    `;
+  }
+
+  function ladybugMarkup(cx, cy, scale = 1.15, animClass = 'anim-left') {
+    return `
+      <g class="creature ${animClass}">
+        <ellipse cx="${cx}" cy="${cy + 6 * scale}" rx="${25 * scale}" ry="${21 * scale}" fill="#FF595E" stroke="#C93B40" stroke-width="3" />
+        <circle cx="${cx}" cy="${cy - 15 * scale}" r="${11.5 * scale}" fill="#3B2F2F" />
+        <line x1="${cx}" y1="${cy - 13 * scale}" x2="${cx}" y2="${cy + 26 * scale}" stroke="#3B2F2F" stroke-width="3" />
+        <circle cx="${cx - 10 * scale}" cy="${cy + 2 * scale}" r="${3.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 10 * scale}" cy="${cy + 2 * scale}" r="${3.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx - 8 * scale}" cy="${cy + 15 * scale}" r="${3.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 8 * scale}" cy="${cy + 15 * scale}" r="${3.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx - 4 * scale}" cy="${cy - 17 * scale}" r="${1.6 * scale}" fill="#FFFFFF" />
+        <circle cx="${cx + 4 * scale}" cy="${cy - 17 * scale}" r="${1.6 * scale}" fill="#FFFFFF" />
+      </g>
+    `;
+  }
+
+  function snailMarkup(cx, cy, scale = 1.2, animClass = 'anim-center') {
+    return `
+      <g class="creature ${animClass}">
+        <path d="M${cx - 24 * scale} ${cy + 14 * scale} Q${cx + 4 * scale} ${cy + 20 * scale} ${cx + 36 * scale} ${cy + 10 * scale} Q${cx + 46 * scale} ${cy + 3 * scale} ${cx + 39 * scale} ${cy - 5 * scale} Q${cx + 30 * scale} ${cy - 6 * scale} ${cx + 24 * scale} ${cy} L${cx - 22 * scale} ${cy} Z" fill="#FFE5B4" stroke="#C8925A" stroke-width="3" stroke-linejoin="round" />
+        <line x1="${cx + 29 * scale}" y1="${cy - 3 * scale}" x2="${cx + 26 * scale}" y2="${cy - 20 * scale}" stroke="#C8925A" stroke-width="3" stroke-linecap="round" />
+        <line x1="${cx + 36 * scale}" y1="${cy - 4 * scale}" x2="${cx + 40 * scale}" y2="${cy - 21 * scale}" stroke="#C8925A" stroke-width="3" stroke-linecap="round" />
+        <circle cx="${cx + 26 * scale}" cy="${cy - 22 * scale}" r="${4 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 40 * scale}" cy="${cy - 23 * scale}" r="${4 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 32 * scale}" cy="${cy + 4 * scale}" r="${3.5 * scale}" fill="#FF9EBB" opacity="0.75" />
+        <circle cx="${cx - 5 * scale}" cy="${cy - 6 * scale}" r="${21 * scale}" fill="#F4A261" stroke="#C87434" stroke-width="3.2" />
+        <path d="M${cx - 5 * scale} ${cy - 6 * scale} m-${10 * scale} 0 a${10 * scale} ${10 * scale} 0 1 0 ${20 * scale} 0 a${6 * scale} ${6 * scale} 0 1 0 -${12 * scale} 0" stroke="#FFF3B0" stroke-width="2.8" fill="none" />
+      </g>
+    `;
+  }
+
+  function butterflyMarkup(cx, cy, scale = 1.1, animClass = 'anim-right') {
+    return `
+      <g class="creature ${animClass}">
+        <ellipse cx="${cx - 20 * scale}" cy="${cy - 6 * scale}" rx="${20 * scale}" ry="${15 * scale}" transform="rotate(-18 ${cx - 20 * scale} ${cy - 6 * scale})" fill="#FF8FA3" stroke="#E05772" stroke-width="2.5" />
+        <ellipse cx="${cx + 20 * scale}" cy="${cy - 6 * scale}" rx="${20 * scale}" ry="${15 * scale}" transform="rotate(18 ${cx + 20 * scale} ${cy - 6 * scale})" fill="#FF8FA3" stroke="#E05772" stroke-width="2.5" />
+        <ellipse cx="${cx - 16 * scale}" cy="${cy + 12 * scale}" rx="${14 * scale}" ry="${10 * scale}" transform="rotate(14 ${cx - 16 * scale} ${cy + 12 * scale})" fill="#CDB4DB" stroke="#9B72CF" stroke-width="2.5" />
+        <ellipse cx="${cx + 16 * scale}" cy="${cy + 12 * scale}" rx="${14 * scale}" ry="${10 * scale}" transform="rotate(-14 ${cx + 16 * scale} ${cy + 12 * scale})" fill="#CDB4DB" stroke="#9B72CF" stroke-width="2.5" />
+        <rect x="${cx - 4 * scale}" y="${cy - 14 * scale}" width="${8 * scale}" height="${34 * scale}" rx="${4 * scale}" fill="#5C4033" />
+      </g>
+    `;
+  }
+
+  function tadpoleMarkup(cx, cy, animClass = 'anim-left') {
+    return `
+      <g class="creature ${animClass}">
+        <path d="M${cx - 8 * 1.15} ${cy + 8} Q${cx - 28 * 1.15} ${cy + 24} ${cx - 38 * 1.15} ${cy + 14}" stroke="#5C6B73" stroke-width="5" stroke-linecap="round" fill="none" />
+        <ellipse cx="${cx}" cy="${cy}" rx="22" ry="17" fill="#5C6B73" stroke="#3B464C" stroke-width="3" />
+        <circle cx="${cx + 7}" cy="${cy - 4}" r="3.2" fill="#FFFFFF" />
+        <circle cx="${cx + 8}" cy="${cy - 4}" r="1.6" fill="#1D2731" />
+      </g>
+    `;
+  }
+
+  function frogMarkup(cx, cy, scale = 1, animClass = 'anim-center', fillCol = '#74C69D') {
+    return `
+      <g class="creature ${animClass}">
+        <circle cx="${cx - 12 * scale}" cy="${cy - 16 * scale}" r="${8 * scale}" fill="${fillCol}" stroke="#40916C" stroke-width="2.8" />
+        <circle cx="${cx + 12 * scale}" cy="${cy - 16 * scale}" r="${8 * scale}" fill="${fillCol}" stroke="#40916C" stroke-width="2.8" />
+        <circle cx="${cx - 12 * scale}" cy="${cy - 16 * scale}" r="${3.5 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 12 * scale}" cy="${cy - 16 * scale}" r="${3.5 * scale}" fill="#3B2F2F" />
+        <ellipse cx="${cx}" cy="${cy + 4 * scale}" rx="${24 * scale}" ry="${18 * scale}" fill="${fillCol}" stroke="#40916C" stroke-width="3" />
+        <circle cx="${cx - 13 * scale}" cy="${cy + 7 * scale}" r="${3.8 * scale}" fill="#FF9EBB" opacity="0.7" />
+        <circle cx="${cx + 13 * scale}" cy="${cy + 7 * scale}" r="${3.8 * scale}" fill="#FF9EBB" opacity="0.7" />
+        <path d="M${cx - 7 * scale} ${cy + 9 * scale} Q${cx} ${cy + 14 * scale} ${cx + 7 * scale} ${cy + 9 * scale}" stroke="#3B2F2F" stroke-width="2.5" stroke-linecap="round" fill="none" />
+      </g>
+    `;
+  }
+
+  function bunnyMarkup(cx, cy, scale = 1, animClass = 'anim-left', furCol = '#FFFFFF', earInner = '#FFC8DD') {
+    return `
+      <g class="creature ${animClass}">
+        <ellipse cx="${cx - 9 * scale}" cy="${cy - 28 * scale}" rx="${6.5 * scale}" ry="${18 * scale}" transform="rotate(-10 ${cx - 9 * scale} ${cy - 28 * scale})" fill="${furCol}" stroke="#D4A373" stroke-width="2.8" />
+        <ellipse cx="${cx + 9 * scale}" cy="${cy - 28 * scale}" rx="${6.5 * scale}" ry="${18 * scale}" transform="rotate(10 ${cx + 9 * scale} ${cy - 28 * scale})" fill="${furCol}" stroke="#D4A373" stroke-width="2.8" />
+        <ellipse cx="${cx - 9 * scale}" cy="${cy - 28 * scale}" rx="${3 * scale}" ry="${11 * scale}" transform="rotate(-10 ${cx - 9 * scale} ${cy - 28 * scale})" fill="${earInner}" />
+        <ellipse cx="${cx + 9 * scale}" cy="${cy - 28 * scale}" rx="${3 * scale}" ry="${11 * scale}" transform="rotate(10 ${cx + 9 * scale} ${cy - 28 * scale})" fill="${earInner}" />
+        <ellipse cx="${cx}" cy="${cy + 10 * scale}" rx="${21 * scale}" ry="${17 * scale}" fill="${furCol}" stroke="#D4A373" stroke-width="2.8" />
+        <circle cx="${cx}" cy="${cy - 6 * scale}" r="${17 * scale}" fill="${furCol}" stroke="#D4A373" stroke-width="2.8" />
+        <circle cx="${cx - 6 * scale}" cy="${cy - 8 * scale}" r="${2.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 6 * scale}" cy="${cy - 8 * scale}" r="${2.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx}" cy="${cy - 3 * scale}" r="${2.5 * scale}" fill="#FF8FA3" />
+      </g>
+    `;
+  }
+
+  function bearMarkup(cx, cy, scale = 1, animClass = 'anim-left', furCol = '#C8925A', snoutCol = '#FFE5B4') {
+    return `
+      <g class="creature ${animClass}">
+        <circle cx="${cx - 14 * scale}" cy="${cy - 18 * scale}" r="${8.5 * scale}" fill="${furCol}" stroke="#8C583A" stroke-width="2.8" />
+        <circle cx="${cx + 14 * scale}" cy="${cy - 18 * scale}" r="${8.5 * scale}" fill="${furCol}" stroke="#8C583A" stroke-width="2.8" />
+        <ellipse cx="${cx}" cy="${cy + 11 * scale}" rx="${22 * scale}" ry="${18 * scale}" fill="${furCol}" stroke="#8C583A" stroke-width="2.8" />
+        <circle cx="${cx}" cy="${cy - 5 * scale}" r="${17.5 * scale}" fill="${furCol}" stroke="#8C583A" stroke-width="2.8" />
+        <ellipse cx="${cx}" cy="${cy - 1 * scale}" rx="${8 * scale}" ry="${6 * scale}" fill="${snoutCol}" />
+        <circle cx="${cx - 6.5 * scale}" cy="${cy - 7 * scale}" r="${2.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx + 6.5 * scale}" cy="${cy - 7 * scale}" r="${2.8 * scale}" fill="#3B2F2F" />
+        <circle cx="${cx}" cy="${cy - 2.5 * scale}" r="${3 * scale}" fill="#3B2F2F" />
+      </g>
+    `;
+  }
+
+  // 全8ページ構成（1番目：鳥・ひよこ・卵）
+  const pages = [
+    {
+      title: '鳥・ひよこ・卵',
+      bg: 'linear-gradient(180deg, #E8F6FF 0%, #F7FCFF 58%, #DFF2C8 58%, #C8E6A4 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [523.25, 659.25, 783.99], html: birdMarkup(144, 188, 1.05, 'anim-left', '#FFD166') },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [587.33, 739.99, 880.00], html: chickMarkup(296, 190, 1.05, 'anim-center', false) },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [659.25, 783.99, 1046.50], html: eggMarkup(456, 188, 'cream', 'anim-right') }
+      ]
+    },
+    {
+      title: 'おやこ鳥',
+      bg: 'linear-gradient(180deg, #FFF7E6 0%, #FFFDF7 58%, #DFF2C8 58%, #C8E6A4 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [440.00, 587.33, 739.99], html: chickenParentMarkup(144, 186, 1.1, 'anim-left', false) },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [587.33, 783.99, 987.77], html: chickMarkup(296, 192, 0.95, 'anim-center', false) },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [659.25, 880.00, 1046.50], html: eggMarkup(456, 188, 'spot', 'anim-right') }
+      ]
+    },
+    {
+      title: 'ちいさな虫のなかま',
+      bg: 'linear-gradient(180deg, #E8F6FF 0%, #F7FCFF 58%, #DFF2C8 58%, #C8E6A4 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [523.25, 659.25, 783.99], html: ladybugMarkup(144, 192, 1.15, 'anim-left') },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [587.33, 739.99, 880.00], html: snailMarkup(294, 192, 1.2, 'anim-center') },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [659.25, 783.99, 1046.50], html: butterflyMarkup(454, 188, 1.1, 'anim-right') }
+      ]
+    },
+    {
+      title: 'かえるのおやこ',
+      bg: 'linear-gradient(180deg, #E5F9F0 0%, #F6FEFA 58%, #D8F3DC 58%, #B7E4C7 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [493.88, 659.25, 783.99], html: tadpoleMarkup(146, 192, 'anim-left') },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [587.33, 783.99, 987.77], html: frogMarkup(296, 190, 0.9, 'anim-center', '#95D5B2') },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [440.00, 587.33, 739.99], html: frogMarkup(454, 186, 1.18, 'anim-right', '#52B788') }
+      ]
+    },
+    {
+      title: 'うさぎのおやこ',
+      bg: 'linear-gradient(180deg, #FFF5F8 0%, #FFFDFD 58%, #DFF2C8 58%, #C8E6A4 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [659.25, 880.00, 1046.50], html: bunnyMarkup(144, 196, 0.85, 'anim-left', '#FFF8F0', '#FFCAD4') },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [523.25, 659.25, 880.00], html: bunnyMarkup(296, 192, 1.05, 'anim-center', '#FFFFFF', '#FFC8DD') },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [440.00, 587.33, 783.99], html: bunnyMarkup(454, 190, 1.12, 'anim-right', '#F3D5B5', '#FFB5A7') }
+      ]
+    },
+    {
+      title: 'くまのおやこ',
+      bg: 'linear-gradient(180deg, #FFF7EB 0%, #FFFDFA 58%, #DFF2C8 58%, #C8E6A4 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [659.25, 880.00, 1046.50], html: bearMarkup(144, 196, 0.86, 'anim-left', '#DDA15E', '#FEFAE0') },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [523.25, 659.25, 783.99], html: bearMarkup(296, 192, 1.06, 'anim-center', '#C8925A', '#FFE5B4') },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [440.00, 554.37, 659.25], html: bearMarkup(454, 188, 1.18, 'anim-right', '#9C6644', '#EDE0D4') }
+      ]
+    },
+    {
+      title: 'ひよことなかま',
+      bg: 'linear-gradient(180deg, #EBF8FF 0%, #FAFDFF 58%, #E2F5CC 58%, #CBE8A8 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [587.33, 783.99, 987.77], html: chickMarkup(144, 190, 0.98, 'anim-left', false) },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [659.25, 880.00, 1046.50], html: chickMarkup(296, 188, 1.05, 'anim-center', true) },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [783.99, 987.77, 1174.66], html: birdMarkup(452, 188, 1.0, 'anim-right', '#FFE8A3') }
+      ]
+    },
+    {
+      title: 'みんなでこんにちは',
+      bg: 'linear-gradient(180deg, #E8F6FF 0%, #FFFDF5 58%, #DFF2C8 58%, #C8E6A4 100%)',
+      leaves: [
+        { cx: 148, cy: 242, r: 42, stemH: 26, sway: 'sway-l', chord: [523.25, 659.25, 783.99], html: birdMarkup(144, 188, 1.05, 'anim-left', '#FFD166') },
+        { cx: 300, cy: 240, r: 46, stemH: 34, sway: 'sway-c', chord: [587.33, 739.99, 880.00], html: chickMarkup(296, 190, 1.05, 'anim-center', false) },
+        { cx: 452, cy: 242, r: 42, stemH: 26, sway: 'sway-r', chord: [659.25, 783.99, 1046.50], html: eggMarkup(456, 188, 'pink', 'anim-right') }
+      ]
+    }
+  ];
+
+  let currentPage = 0;
+  const states = [0, 0, 0];
+  let nextLeafIdx = 0;
+  let isLocked = false;
+  let audioCtx = null;
+
+  function initDots() {
+    dotsContainer.innerHTML = '';
+    pages.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (idx === currentPage ? ' active' : '');
+      dotsContainer.appendChild(dot);
+    });
+  }
+
+  function setLeafColor(el, fill, stroke) {
+    el.querySelectorAll('.leaf-body').forEach(node => {
+      node.setAttribute('fill', fill);
+      if (node.hasAttribute('stroke')) {
+        node.setAttribute('stroke', stroke);
+      }
+    });
+  }
+
+  function loadPage(index) {
+    currentPage = index;
+    const page = pages[currentPage];
+
+    states[0] = 0; states[1] = 0; states[2] = 0;
+    nextLeafIdx = 0;
+    isLocked = false;
+
+    document.body.style.background = page.bg;
+    pageBadge.textContent = `${currentPage + 1} / ${pages.length}`;
+    pageTitle.textContent = page.title;
+
+    sceneContent.innerHTML = page.leaves.map((lf, idx) => `
+      <g class="${lf.sway}">
+        <g id="leaf-unit-${idx}" class="step-green">
+          ${lf.html}
+          ${leafBodyMarkup(lf.cx, lf.cy, lf.r, lf.stemH)}
+        </g>
+      </g>
+    `).join('');
+
+    page.leaves.forEach((_, idx) => {
+      const el = document.getElementById(`leaf-unit-${idx}`);
+      setLeafColor(el, '#52B788', '#388E66');
+    });
+
+    prevBtn.disabled = currentPage === 0;
+    nextBtn.disabled = currentPage === pages.length - 1;
+    initDots();
+  }
+
+  function playGentleTone(type, chord) {
+    try {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const now = audioCtx.currentTime;
+
+      const playNote = (freq, start, dur, peak = 0.14) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(peak, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.03);
+      };
+
+      if (type === 'yellowgreen') {
+        playNote(440, now, 0.25, 0.13);
+        playNote(523.25, now + 0.07, 0.28, 0.12);
+      } else if (type === 'yellowPop') {
+        chord.forEach((f, i) => {
+          playNote(f, now + i * 0.08, 0.45, 0.13);
+        });
+      } else if (type === 'reset') {
+        playNote(523.25, now, 0.22, 0.1);
+        playNote(392.00, now + 0.07, 0.26, 0.09);
+      }
+    } catch (e) {}
+  }
+
+  function lockTemporarily() {
+    isLocked = true;
+    const duration = Math.floor(Math.random() * 401) + 400;
+    setTimeout(() => {
+      isLocked = false;
+    }, duration);
+  }
+
+  function pickTargetIndex(clientX, clientY) {
+    const leaves = pages[currentPage].leaves;
+    if (typeof clientX === 'number' && typeof clientY === 'number') {
+      const rect = sceneContent.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const svgX = ((clientX - rect.left) / rect.width) * 600;
+        const svgY = ((clientY - rect.top) / rect.height) * 500;
+
+        let bestIdx = 0;
+        let minDist = Infinity;
+        leaves.forEach((lf, idx) => {
+          const dist = Math.hypot(svgX - lf.cx, svgY - lf.cy);
+          if (dist < minDist) {
+            minDist = dist;
+            bestIdx = idx;
+          }
+        });
+        return bestIdx;
+      }
+    }
+    const idx = nextLeafIdx;
+    nextLeafIdx = (nextLeafIdx + 1) % leaves.length;
+    return idx;
+  }
+
+  function handleInteract(e) {
+    if (e) e.preventDefault();
+    if (isLocked) return;
+
+    lockTemporarily();
+
+    const idx = pickTargetIndex(e?.clientX, e?.clientY);
+    const cfg = pages[currentPage].leaves[idx];
+    const el = document.getElementById(`leaf-unit-${idx}`);
+    const current = states[idx];
+
+    if (current === 0) {
+      setLeafColor(el, '#9EF01A', '#6A994E');
+      el.classList.remove('step-green', 'step-yellow');
+      el.classList.add('step-yellowgreen');
+      playGentleTone('yellowgreen', cfg.chord);
+      states[idx] = 1;
+
+    } else if (current === 1) {
+      setLeafColor(el, '#FFE066', '#E09F3E');
+      el.classList.remove('step-yellowgreen');
+      el.classList.add('step-yellow');
+      playGentleTone('yellowPop', cfg.chord);
+      states[idx] = 2;
+
+    } else {
+      setLeafColor(el, '#52B788', '#388E66');
+      el.classList.remove('step-yellowgreen', 'step-yellow');
+      el.classList.add('step-green');
+      playGentleTone('reset', cfg.chord);
+      states[idx] = 0;
+    }
+  }
+
+  touchArea.addEventListener('pointerdown', handleInteract);
+
+  prevBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (currentPage > 0) loadPage(currentPage - 1);
+  });
+
+  nextBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (currentPage < pages.length - 1) loadPage(currentPage + 1);
+  });
+
+  loadPage(0);
+</script>
+
+</body>
+</html>
